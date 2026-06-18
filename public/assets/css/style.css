@@ -1,0 +1,94 @@
+body {
+    background-color: #000000;
+    color: #f1f5f9;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.bg-sidebar { 
+    background-color: #0a0a0c;
+}
+
+.bg-card { 
+    background-color: #0f1115;
+}
+
+.text-muted { 
+    color: #8e9aa8;
+}
+
+.border-custom { 
+    border-color: #1f242e;
+}
+
+.bg-input { 
+    background-color: #050506; 
+}
+
+.menu-item, button, input, select, tr {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#tab-login-hub .bg-card,
+#tab-admin-dashboard .bg-card,
+#tab-cli-dashboard .bg-card,
+#tab-cli-operacoes .bg-card {
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    opacity: 0.96;
+    will-change: transform, box-shadow;
+}
+
+#tab-login-hub .bg-card:hover,
+#tab-admin-dashboard .bg-card:hover,
+#tab-cli-dashboard .bg-card:hover,
+#tab-cli-operacoes .bg-card:hover {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.003);
+    box-shadow: 0 10px 30px -10px rgba(6, 182, 212, 0.15);
+    border-color: #2e3748;
+}
+
+.divide-custom > :not([hidden]) ~ :not([hidden]) {
+    border-color: #1f242e;
+}
+
+tbody tr:hover {
+    background-color: #161a23 !important;
+}
+
+.tab-content { 
+    display: none; 
+    animation: fadeIn 0.25s ease-out;
+}
+
+.tab-content.active { 
+    display: block; 
+}
+
+.menu-item {
+    color: #8e9aa8;
+    position: relative;
+}
+
+.menu-item:hover {
+    background-color: #161a23;
+    color: #ffffff;
+    padding-left: 1.25rem;
+}
+
+.menu-item.active {
+    background-color: #161a23;
+    color: #38bdf8;
+    border-left: 3px solid #38bdf8; 
+    font-weight: 700;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

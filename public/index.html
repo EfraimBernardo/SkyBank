@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyBank - Gestão Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body class="font-sans antialiased h-screen flex overflow-hidden">
+
+    <aside class="w-64 bg-sidebar border-r border-custom flex flex-col justify-between">
+        <div>
+            <div class="p-6 border-b border-custom">
+                <h1 class="text-xl font-black tracking-tighter text-sky-500">SKY<span class="text-white font-light">BANK</span></h1>
+                <p class="text-[10px] uppercase tracking-widest text-muted">Express Network</p>
+            </div>
+            
+            <div id="menu-admin" class="hidden">
+                <p class="px-4 pt-4 text-[10px] font-bold text-sky-400 uppercase tracking-wider">Painel Admin</p>
+                <nav class="mt-2 px-3 space-y-1">
+                    <button onclick="switchTab('admin-dashboard')" id="btn-admin-dashboard" class="menu-item active w-full text-left py-3 px-4 rounded-lg text-sm font-medium flex items-center">
+                        Contas Clientes
+                    </button>
+                    <button onclick="switchTab('admin-transacoes')" id="btn-admin-transacoes" class="menu-item w-full text-left py-3 px-4 rounded-lg text-sm font-medium flex items-center">
+                        Auditoria Global
+                    </button>
+                </nav>
+            </div>
+
+            <div id="menu-cliente" class="hidden">
+                <p class="px-4 pt-4 text-[10px] font-bold text-sky-400 uppercase tracking-wider">Minha Conta</p>
+                <nav class="mt-2 px-3 space-y-1">
+                    <button onclick="switchTab('cli-dashboard')" id="btn-cli-dashboard" class="menu-item active w-full text-left py-3 px-4 rounded-lg text-sm font-medium flex items-center">
+                        Início & Saldo
+                    </button>
+                    <button onclick="switchTab('cli-operacoes')" id="btn-cli-operacoes" class="menu-item w-full text-left py-3 px-4 rounded-lg text-sm font-medium flex items-center">
+                        Movimentar Dinheiro
+                    </button>
+                    <button onclick="switchTab('cli-extrato')" id="btn-cli-extrato" class="menu-item w-full text-left py-3 px-4 rounded-lg text-sm font-medium flex items-center">
+                        Extrato Digital
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-custom">
+            <div id="user-logged-info" class="mb-3 px-2 text-xs"></div>
+            <button id="btn-auth-action" onclick="encerrarSessaoGeral()" class="w-full bg-red-600/10 hover:bg-red-600 text-red-400 hover:text-white text-xs py-2 rounded-md font-medium transition text-center hidden">
+                Terminar Sessão
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-y-auto">
+        <header class="h-16 border-b border-custom flex items-center justify-between px-8 bg-sidebar">
+            <div class="text-xs font-medium text-muted">
+                Rede MultiCaixa — Conexão Segura Ativa
+            </div>
+            <div class="text-xs text-muted font-mono" id="real-time-clock"></div>
+        </header>
+
+        <div class="p-8 flex-1">
+
+            <section id="tab-login-hub" class="tab-content active max-w-md mx-auto mt-16 space-y-6">
+                <div class="bg-card p-8 rounded-xl border border-custom text-center space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight text-white">Plataforma SkyBank</h2>
+                        <p class="text-xs text-muted mt-1">Selecione o método de acesso ou registro corporativo</p>
+                    </div>
+
+                    <div id="hub-opcoes-principais" class="space-y-3"></div>
+                    <div id="hub-opcoes-secundarias" class="pt-4 border-t border-custom flex flex-col items-center space-y-2"></div>
+                </div>
+            </section>
+
+            <section id="tab-cadastro-admin" class="tab-content max-w-md mx-auto mt-12">
+                <div class="bg-card p-6 rounded-xl border border-custom space-y-4">
+                    <h2 class="text-xl font-bold text-sky-400">Novo Administrador</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-muted mb-1">Nome Completo</label>
+                            <input type="text" id="reg-adm-nome" class="w-full bg-input border border-custom rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-muted mb-1">E-mail Corporativo</label>
+                            <input type="email" id="reg-adm-email" class="w-full bg-input border border-custom rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-muted mb-1">Senha (Password)</label>
+                            <input type="password" id="reg-adm-pass" class="w-full bg-input border border-custom rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 pt-2">
+                        <button onclick="salvarAdminLocalStorage()" class="flex-1 bg-sky-500 hover:bg-sky-600 text-black text-sm py-2.5 rounded-lg font-bold transition">Registrar Admin</button>
+                        <button onclick="switchTab('login-hub')" class="bg-slate-800 hover:bg-slate-700 text-white text-sm px-4 py-2.5 rounded-lg font-medium transition">Voltar</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-cadastro-usuario" class="tab-content max-w-md mx-auto mt-12">
+                <div class="bg-card p-6 rounded-xl border border-custom space-y-4">
+                    <h2 class="text-xl font-bold text-white">Criar Conta de Usuário</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-muted mb-1">Nome do Titular</label>
+                            <input type="text" id="reg-cli-nome" class="w-full bg-input border border-custom rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-muted mb-1">Depósito Inicial (Kz)</label>
+                            <input type="number" id="reg-cli-saldo" value="5000" class="w-full bg-input border border-custom rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-muted mb-1">Definir PIN de Acesso (4 dígitos)</label>
+                            <input type="password" id="reg-cli-pin" maxlength="4" placeholder="••••" class="w-full bg-input border border-custom rounded-lg p-2.5 text-sm text-center tracking-widest text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 pt-2">
+                        <button onclick="salvarUsuarioLocalStorage()" class="flex-1 bg-white hover:bg-slate-200 text-black text-sm py-2.5 rounded-lg font-bold transition">Abrir Conta</button>
+                        <button onclick="switchTab('login-hub')" class="bg-slate-800 hover:bg-slate-700 text-white text-sm px-4 py-2.5 rounded-lg font-medium transition">Voltar</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-login-form" class="tab-content max-w-md mx-auto mt-12">
+                <div class="bg-card p-6 rounded-xl border border-custom space-y-4">
+                    <h2 id="login-form-titulo" class="text-xl font-bold">Entrar</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label id="label-login-user" class="block text-xs font-semibold text-muted mb-1">Identificador</label>
+                            <input type="text" id="login-input-user" class="w-full bg-input border border-custom rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label id="label-login-pass" class="block text-xs font-semibold text-muted mb-1">Código de Confirmação</label>
+                            <input type="password" id="login-input-pass" class="w-full bg-input border border-custom rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 pt-2">
+                        <button onclick="processarAutenticacaoFinal()" class="flex-1 bg-sky-500 hover:bg-sky-600 text-black text-sm py-2.5 rounded-lg font-bold transition">Aceder à Conta</button>
+                        <button onclick="switchTab('login-hub')" class="bg-slate-800 hover:bg-slate-700 text-white text-sm px-4 py-2.5 rounded-lg font-medium transition">Cancelar</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-admin-dashboard" class="tab-content space-y-6">
+                <h2 class="text-2xl font-bold text-white">Contas de Clientes Ativos</h2>
+                <div class="bg-card rounded-xl border border-custom overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-custom bg-slate-900 text-xs font-semibold text-muted uppercase">
+                                <th class="p-4">Titular</th>
+                                <th class="p-4">Nº Conta</th>
+                                <th class="p-4">IBAN</th>
+                                <th class="p-4">Saldo</th>
+                                <th class="p-4">Gerenciamento</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-admin-contas" class="text-sm divide-y divide-custom"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="tab-admin-transacoes" class="tab-content space-y-6">
+                <h2 class="text-2xl font-bold text-white">Auditoria Global de Transações</h2>
+                <div class="bg-card rounded-xl border border-custom overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-custom bg-slate-900 text-xs font-semibold text-muted uppercase">
+                                <th class="p-4">Código único</th>
+                                <th class="p-4">Origem / Destino</th>
+                                <th class="p-4">Tipo</th>
+                                <th class="p-4">Montante</th>
+                                <th class="p-4">Data/Hora</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-admin-logs" class="text-sm divide-y divide-custom"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="tab-cli-dashboard" class="tab-content space-y-6">
+                <h2 class="text-2xl font-bold text-white">Olá, <span id="cli-nome-titulo" class="text-sky-400">...</span></h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-card p-6 rounded-xl border border-custom flex flex-col justify-between h-44">
+                        <div>
+                            <p class="text-xs font-semibold text-muted uppercase tracking-wide">Saldo Disponível</p>
+                            <p id="cli-saldo" class="text-3xl font-bold mt-2 text-white">0,00 Kz</p>
+                        </div>
+                        <div class="text-xs text-muted">
+                            Conta: <span id="cli-info-conta" class="text-sky-400 font-mono font-medium">...</span> | IBAN: <span id="cli-info-iban" class="text-white font-mono font-medium">...</span>
+                        </div>
+                    </div>
+                    <div class="bg-card p-6 rounded-xl border border-custom flex flex-col justify-between">
+                        <h3 class="text-sm font-semibold text-white">Protocolo Digital de Proteção</h3>
+                        <p class="text-xs text-muted leading-relaxed">As suas movimentações bancárias estão protegidas por tokens randómicos temporários gerados em tempo real na rede SkyBank.</p>
+                        <div class="bg-input p-3 rounded-lg border border-custom text-[11px] text-sky-400 font-mono">
+                            ● Segurança Express em conformidade interbancária.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-cli-operacoes" class="tab-content space-y-6">
+                <h2 class="text-2xl font-bold text-white">Painel de Movimentações</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-card p-6 rounded-xl border border-custom flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-white mb-1">Depósito Direto</h3>
+                            <p class="text-xs text-muted">Liquide saldo físico na sua conta corrente.</p>
+                        </div>
+                        <input type="number" id="op-deposito-valor" placeholder="Valor (Kz)" class="w-full bg-input border border-custom rounded-lg p-2 text-sm text-white focus:outline-none">
+                        <button onclick="executarDeposito()" class="w-full bg-white hover:bg-slate-200 text-black text-xs py-2 rounded-lg font-bold transition">Confirmar Depósito</button>
+                    </div>
+
+                    <div class="bg-card p-6 rounded-xl border border-custom flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-sky-400 mb-1">Levantamento por Token</h3>
+                            <p class="text-xs text-muted">Gere um código de saque digital.</p>
+                        </div>
+                        <input type="number" id="op-levantamento-valor" placeholder="Valor (Kz)" class="w-full bg-input border border-custom rounded-lg p-2 text-sm text-white focus:outline-none">
+                        <button onclick="solicitarTokenValidacao('levantamento')" class="w-full bg-sky-500 hover:bg-sky-600 text-black text-xs py-2 rounded-lg font-bold transition">Gerar Código Saque</button>
+                    </div>
+
+                    <div class="bg-card p-6 rounded-xl border border-custom flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-white mb-1">Transferência Imediata</h3>
+                            <p class="text-xs text-muted">Transfira para contas SkyBank via IBAN.</p>
+                        </div>
+                        <div class="space-y-2">
+                            <input type="text" id="op-transferencia-iban" placeholder="IBAN destinatário" class="w-full bg-input border border-custom rounded-lg p-2 text-sm text-white focus:outline-none">
+                            <input type="number" id="op-transferencia-valor" placeholder="Valor (Kz)" class="w-full bg-input border border-custom rounded-lg p-2 text-sm text-white focus:outline-none">
+                        </div>
+                        <button onclick="solicitarTokenValidacao('transferencia')" class="w-full bg-slate-800 hover:bg-slate-700 text-white text-xs py-2 rounded-lg font-medium transition">Validar Destino</button>
+                    </div>
+                </div>
+
+                <div id="seguranca-token-container" class="hidden max-w-md mx-auto bg-slate-900 p-6 rounded-xl border border-sky-500/40 space-y-4">
+                    <div class="text-center">
+                        <span class="bg-sky-500/10 text-sky-400 font-bold px-3 py-1 rounded-full text-xs">Código de Confirmação</span>
+                        <p class="text-xs text-muted mt-2">Insira o token gerado para validar a transferência ou saque:</p>
+                        <p id="token-exibido" class="text-2xl font-mono font-bold text-white tracking-widest my-2"></p>
+                    </div>
+                    <input type="text" id="token-inserido" placeholder="Introduza o código gerado" class="w-full bg-input border border-custom rounded-lg p-2.5 text-sm text-center font-mono text-white tracking-widest focus:outline-none focus:border-sky-500">
+                    <button onclick="confirmarOperacaoComToken()" class="w-full bg-sky-500 hover:bg-sky-600 text-black text-sm py-2 rounded-lg font-bold transition">
+                        Efetuar Débito Seguro
+                    </button>
+                </div>
+            </section>
+
+            <section id="tab-cli-extrato" class="tab-content space-y-6">
+                <h2 class="text-2xl font-bold text-white">Extrato Eletrónico Individual</h2>
+                <div class="bg-card rounded-xl border border-custom overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-custom bg-slate-900 text-xs font-semibold text-muted uppercase">
+                                <th class="p-4">Código Operação</th>
+                                <th class="p-4">Tipo</th>
+                                <th class="p-4">Descrição de Fluxo</th>
+                                <th class="p-4">Valor</th>
+                                <th class="p-4">Data/Hora</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-cli-extrato" class="text-sm divide-y divide-custom"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <div id="modal-sucesso-conta" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-card border border-custom w-full max-w-sm p-6 rounded-xl space-y-5 transform scale-95 transition-transform duration-300">
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-sky-500/10 text-sky-400 rounded-full flex items-center justify-center mx-auto text-xl font-bold">✓</div>
+                <h3 class="text-lg font-bold text-white pt-2">Conta Criada com Sucesso!</h3>
+                <p class="text-xs text-muted">Guarde os seus dados de acesso SkyBank abaixo:</p>
+            </div>
+            <div class="bg-input p-4 rounded-lg border border-custom space-y-3 font-mono text-xs">
+                <div>
+                    <span class="text-muted block text-[10px] uppercase">Titular da Conta</span>
+                    <span id="popup-titular" class="text-white font-bold text-sm">...</span>
+                </div>
+                <div>
+                    <span class="text-muted block text-[10px] uppercase">Número da Conta</span>
+                    <span id="popup-conta" class="text-sky-400 font-bold text-sm tracking-wider">...</span>
+                </div>
+                <div>
+                    <span class="text-muted block text-[10px] uppercase">IBAN Interbancário</span>
+                    <span id="popup-iban" class="text-white block truncate">...</span>
+                </div>
+                <div class="pt-2 border-t border-custom/60 flex justify-between items-center">
+                    <div>
+                        <span class="text-muted block text-[10px] uppercase">PIN de Acesso</span>
+                        <span id="popup-pin" class="text-amber-400 font-bold tracking-widest">...</span>
+                    </div>
+                    <span class="text-[10px] bg-slate-800 text-muted px-2 py-0.5 rounded">Seguro</span>
+                </div>
+            </div>
+            <button onclick="fecharPopupSucessoConta()" class="w-full bg-sky-500 hover:bg-sky-600 text-black text-xs py-2.5 rounded-lg font-bold transition">
+                Entendi, ir para o Login
+            </button>
+        </div>
+    </div>
+
+    <script src="./assets/js/app.js"></script>
+</body>
+</html>
